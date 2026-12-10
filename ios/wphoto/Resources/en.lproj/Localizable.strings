@@ -96,6 +96,7 @@
 "Watched" = "Watched";
 "ContinueWatching" = "Continue Watching";
 "RecentLocations" = "Recent Locations";
+"RemoveFromRecentLocations" = "Remove from Recent Locations";
 "RemoveFromContinueWatching" = "Remove from Continue Watching";
 "ContinueLocationMissing" = "This video's location is no longer in Saved Locations. Open its folder again from Theater Mode.";
 "ContinueVideoMissing" = "This video is no longer in that folder. It may have been renamed or moved.";

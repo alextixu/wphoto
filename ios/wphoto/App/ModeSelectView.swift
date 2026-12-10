@@ -158,6 +158,15 @@ struct ModeSelectView: View {
                     }
                     .buttonStyle(CardPressStyle(scale: 0.98))
                     .wpHoverHighlight()
+                    // 長按（Mac 是右鍵）：只從清單拿掉，不動資料夾裡的檔案
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            FolderSession.removeSavedFolder(kind: recent.kind, id: recent.folder.id)
+                            loadRecents()
+                        } label: {
+                            Label("RemoveFromRecentLocations", systemImage: "xmark.circle")
+                        }
+                    }
                     if recent.id != recents.last?.id {
                         // 從文字欄位開始畫：12 邊距 + 36 色塊 + 12 間距
                         Divider()

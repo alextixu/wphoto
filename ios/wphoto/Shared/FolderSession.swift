@@ -91,6 +91,15 @@ final class FolderSession: ObservableObject {
         return items
     }
 
+    /// 不建立 session、直接從常用位置清單拿掉一筆（首頁的「最近位置」用）。
+    /// 只改清單，不動資料夾裡的檔案；模式畫面下次出現時會重新讀清單
+    nonisolated static func removeSavedFolder(kind: Kind, id: SavedFolder.ID) {
+        let items = savedFolders(kind: kind).filter { $0.id != id }
+        if let data = try? JSONEncoder().encode(items) {
+            UserDefaults.standard.set(data, forKey: savedKey(kind))
+        }
+    }
+
     /// 開啟的位置本身的名稱：使用者在常用位置改過名字就用改過的（例如「NAS 電影」），
     /// 否則用資料夾名稱。只查位置本身，子資料夾一律用真正的資料夾名稱
     private var rootDisplayName: String {

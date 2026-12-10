@@ -32,7 +32,7 @@ Opens an 80 MB RAF in a blink by reading the camera's embedded full-size preview
 
 - **Cinema-style interface** — warm black with a single velvet red accent, so posters and photos are the brightest things on screen
 - **Poster wall** — movie folders appear as 2:3 posters with title and year, using your `poster`, `folder`, `cover` or `fanart` image
-- **Continue Watching** — both players resume where you stopped, and the home screen lists unfinished videos and recent locations
+- **Continue Watching** — both players resume where you stopped, and the home screen lists unfinished videos and recent locations; long-press an entry (right-click on Mac) to remove it from the list
 - **Plays almost anything** — MP4 and MOV through AVPlayer keep HDR, Dolby Vision, Picture in Picture and AirPlay; MKV, AVI, TS, WebM and more play through VLCKit
 - **Subtitles that fit any screen** — text scales with the picture from a phone to a 4K display, with dual subtitles and embedded MKV text tracks
 - **System player for MP4 and MOV** — Close, Picture in Picture and AirPlay share one button group at the top left; embedded subtitles are drawn by iOS and follow Settings › Accessibility › Subtitles & Captioning
@@ -48,7 +48,7 @@ Full details, player selection and subtitle rules are in [`ios/README.md`](ios/R
 
 - **電影院風格介面**：暖黑配單一絨布紅，讓海報和照片成為畫面上最亮的東西
 - **電影海報牆**：電影資料夾以 2:3 海報呈現，顯示片名與年份，封面取自 `poster`、`folder`、`cover` 或 `fanart`
-- **繼續觀看**：兩種播放器都會記住看到哪裡，首頁列出看到一半的影片與最近位置
+- **繼續觀看**：兩種播放器都會記住看到哪裡，首頁列出看到一半的影片與最近位置；長按（Mac 按右鍵）可以把某一筆從清單移除
 - **幾乎都能播**：MP4、MOV 走 AVPlayer，保留 HDR、杜比視界、子母畫面與 AirPlay；MKV、AVI、TS、WebM 等走 VLCKit
 - **任何螢幕都清楚的字幕**：字幕隨畫面等比例縮放，從手機到 4K 都適用，支援雙字幕與 MKV 內嵌文字字幕
 - **MP4、MOV 用系統播放器**：關閉、子母畫面、AirPlay 在左上角同一組按鈕；內嵌字幕由系統繪製，字級跟著「設定 › 輔助使用 › 字幕與隱藏式字幕」
