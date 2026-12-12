@@ -431,6 +431,7 @@ struct VLCPlayerScreen: View {
                                  menuTitle: String(localized: "Subtitles"),
                                  items: subtitleItems,
                                  sectionTitles: subtitleSectionTitles,
+                                 collapsedSections: collapsedSubtitleSections,
                                  onSelect: { id in
                                      handleSubtitleMenu(id)
                                      interaction += 1
@@ -578,9 +579,11 @@ struct VLCPlayerScreen: View {
         items.append(PlayerMenuItem(id: MenuID.mainOff, title: String(localized: "SubtitlesOff"),
                                     isSelected: model.mainID == nil && !vlcShowing,
                                     section: MenuSection.main.rawValue))
+        let otherGroup = otherLanguagesGroup
         items += model.options.map { option in
             PlayerMenuItem(id: MenuID.mainBase + option.id, title: option.title,
-                           isSelected: model.mainID == option.id, section: MenuSection.main.rawValue)
+                           isSelected: model.mainID == option.id, section: MenuSection.main.rawValue,
+                           group: otherGroup(option))
         }
 
         // VLC 自己的字幕軌（圖片字幕、MP4 / TS 內嵌字幕等 App 讀不了的）
@@ -603,7 +606,8 @@ struct VLCPlayerScreen: View {
         } else {
             items += model.options.map { option in
                 PlayerMenuItem(id: MenuID.secondBase + option.id, title: option.title,
-                               isSelected: model.secondID == option.id, section: MenuSection.second.rawValue)
+                               isSelected: model.secondID == option.id, section: MenuSection.second.rawValue,
+                               group: otherGroup(option))
             }
         }
 
@@ -615,6 +619,35 @@ struct VLCPlayerScreen: View {
                                         isSelected: model.position == .top, section: MenuSection.position.rawValue))
         }
         return items
+    }
+
+    /// 第二字幕與 VLC 字幕軌整區收成子選單；只有 App 讀不了任何字幕時，VLC 字幕軌才直接攤開
+    private var collapsedSubtitleSections: Set<Int> {
+        var sections: Set<Int> = [MenuSection.second.rawValue]
+        if !subtitleModel.options.isEmpty { sections.insert(MenuSection.vlc.rawValue) }
+        return sections
+    }
+
+    /// 字幕很多時（藍光 REMUX 常有二、三十種語言），只把常用的直接列出：
+    /// 介面語言、英文、外掛字幕檔、目前選中的；其他收進「其他語言」子選單
+    private var otherLanguagesGroup: (SubtitleModel.Option) -> String? {
+        let model = subtitleModel
+        let options = model.options
+        let uiBase = SubtitleModel.normalizedLanguage(Bundle.main.preferredLocalizations.first)?
+            .split(separator: "-").first.map(String.init)
+        func isCommon(_ option: SubtitleModel.Option) -> Bool {
+            if case .file = option.source { return true }
+            if option.id == model.mainID || option.id == model.secondID { return true }
+            guard let key = option.languageKey else { return false }
+            let base = key.split(separator: "-").first.map(String.init)
+            return base == "en" || (uiBase != nil && base == uiBase)
+        }
+        let others = options.filter { !isCommon($0) }
+        // 收起來省不了多少空間時就全部列出
+        guard options.count > 8, others.count >= 3 else { return { _ in nil } }
+        let title = String(format: String(localized: "OtherLanguagesCount"), others.count)
+        let otherIDs = Set(others.map(\.id))
+        return { otherIDs.contains($0.id) ? title : nil }
     }
 
     private func handleSubtitleMenu(_ id: Int) {
@@ -1046,6 +1079,8 @@ struct PlayerMenuItem: Equatable {
     /// 屬於 sectionTitles 的第幾區（沒有分區時忽略）
     var section: Int = 0
     var isEnabled: Bool = true
+    /// 有值時收進同一區裡這個標題的子選單（例如「其他語言」）
+    var group: String? = nil
 }
 
 /// 以 UIButton + UIMenu 做的選單按鈕：SwiftUI 的 Menu 無法得知選單是否開著，
@@ -1057,6 +1092,8 @@ struct PlayerMenuButton: UIViewRepresentable {
     let items: [PlayerMenuItem]
     /// 有值時依 PlayerMenuItem.section 分區顯示（每區一個標題）
     var sectionTitles: [String] = []
+    /// 這些區整區收成一個子選單（標題下方顯示目前選的項目），不直接攤開
+    var collapsedSections: Set<Int> = []
     let onSelect: (Int) -> Void
     let onMenuVisibilityChange: (Bool) -> Void
 
@@ -1065,6 +1102,7 @@ struct PlayerMenuButton: UIViewRepresentable {
         var shownItems: [PlayerMenuItem]?
         var shownTitle: String?
         var shownSections: [String]?
+        var shownCollapsed: Set<Int>?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -1103,10 +1141,12 @@ struct PlayerMenuButton: UIViewRepresentable {
         }
         // 內容沒變就不重建選單（播放進度每秒更新多次）
         guard items != coordinator.shownItems || menuTitle != coordinator.shownTitle
-                || sectionTitles != coordinator.shownSections else { return }
+                || sectionTitles != coordinator.shownSections
+                || collapsedSections != coordinator.shownCollapsed else { return }
         coordinator.shownItems = items
         coordinator.shownTitle = menuTitle
         coordinator.shownSections = sectionTitles
+        coordinator.shownCollapsed = collapsedSections
         let makeAction = { [weak coordinator] (item: PlayerMenuItem) -> UIAction in
             UIAction(title: item.title,
                      attributes: item.isEnabled ? [] : .disabled,
@@ -1114,14 +1154,33 @@ struct PlayerMenuButton: UIViewRepresentable {
                 coordinator?.onSelect?(item.id)
             }
         }
+        // 沒分組的項目直接列出，有分組的依第一次出現的順序收成子選單
+        let build = { (list: [PlayerMenuItem]) -> [UIMenuElement] in
+            var elements: [UIMenuElement] = list.filter { $0.group == nil }.map(makeAction)
+            var groups: [String] = []
+            for item in list { if let g = item.group, !groups.contains(g) { groups.append(g) } }
+            for g in groups {
+                let grouped = list.filter { $0.group == g }
+                let menu = UIMenu(title: g, children: grouped.map(makeAction))
+                menu.subtitle = grouped.first(where: \.isSelected)?.title
+                elements.append(menu)
+            }
+            return elements
+        }
         let children: [UIMenuElement]
         if sectionTitles.isEmpty {
-            children = items.map(makeAction)
+            children = build(items)
         } else {
             children = sectionTitles.indices.compactMap { section -> UIMenuElement? in
-                let actions = items.filter { $0.section == section }.map(makeAction)
-                guard !actions.isEmpty else { return nil }
-                return UIMenu(title: sectionTitles[section], options: .displayInline, children: actions)
+                let sectionItems = items.filter { $0.section == section }
+                guard !sectionItems.isEmpty else { return nil }
+                if collapsedSections.contains(section) {
+                    // 長清單（第二字幕、VLC 字幕軌）收成一項，選單才不會長到要捲動
+                    let sub = UIMenu(title: sectionTitles[section], children: build(sectionItems))
+                    sub.subtitle = sectionItems.first(where: \.isSelected)?.title
+                    return UIMenu(title: "", options: .displayInline, children: [sub])
+                }
+                return UIMenu(title: sectionTitles[section], options: .displayInline, children: build(sectionItems))
             }
         }
         button.menu = UIMenu(title: menuTitle, children: children)

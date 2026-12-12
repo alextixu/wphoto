@@ -34,7 +34,7 @@ Opens an 80 MB RAF in a blink by reading the camera's embedded full-size preview
 - **Poster wall** — movie folders appear as 2:3 posters with title and year, using your `poster`, `folder`, `cover` or `fanart` image
 - **Continue Watching** — both players resume where you stopped, and the home screen lists unfinished videos and recent locations; long-press an entry (right-click on Mac) to remove it from the list
 - **Plays almost anything** — MP4 and MOV through AVPlayer keep HDR, Dolby Vision, Picture in Picture and AirPlay; MKV, AVI, TS, WebM and more play through VLCKit
-- **Subtitles that fit any screen** — text scales with the picture from a phone to a 4K display, with dual subtitles and embedded MKV text tracks
+- **Subtitles that fit any screen** — text scales with the picture from a phone to a 4K display, with dual subtitles and embedded MKV text tracks; on discs with dozens of languages, your language and English stay on top and the rest fold into a submenu
 - **System player for MP4 and MOV** — Close, Picture in Picture and AirPlay share one button group at the top left; embedded subtitles are drawn by iOS and follow Settings › Accessibility › Subtitles & Captioning
 - **Stays awake while you watch** — the screen stays on during playback and long downloads, and sleeps normally when paused
 - **Mac menu bar and keyboard** — on Mac: Open Folder `⌘O`, Up One Level `⌘↑`, `Space` to play or pause, `←` `→` to skip 10 seconds or change photo, `⌘I` for shooting info, `Esc` to close; the window resizes freely
@@ -50,7 +50,7 @@ Full details, player selection and subtitle rules are in [`ios/README.md`](ios/R
 - **電影海報牆**：電影資料夾以 2:3 海報呈現，顯示片名與年份，封面取自 `poster`、`folder`、`cover` 或 `fanart`
 - **繼續觀看**：兩種播放器都會記住看到哪裡，首頁列出看到一半的影片與最近位置；長按（Mac 按右鍵）可以把某一筆從清單移除
 - **幾乎都能播**：MP4、MOV 走 AVPlayer，保留 HDR、杜比視界、子母畫面與 AirPlay；MKV、AVI、TS、WebM 等走 VLCKit
-- **任何螢幕都清楚的字幕**：字幕隨畫面等比例縮放，從手機到 4K 都適用，支援雙字幕與 MKV 內嵌文字字幕
+- **任何螢幕都清楚的字幕**：字幕隨畫面等比例縮放，從手機到 4K 都適用，支援雙字幕與 MKV 內嵌文字字幕；藍光片有幾十種語言時，中文和英文排在最前面，其他語言收進子選單
 - **MP4、MOV 用系統播放器**：關閉、子母畫面、AirPlay 在左上角同一組按鈕；內嵌字幕由系統繪製，字級跟著「設定 › 輔助使用 › 字幕與隱藏式字幕」
 - **看片不休眠**：播放與長時間下載時螢幕不會自動關閉，暫停後恢復正常休眠
 - **Mac 選單列與鍵盤操作**：在 Mac 上可用開啟資料夾 `⌘O`、上一層 `⌘↑`、空白鍵播放／暫停、`←` `→` 倒退快轉 10 秒或換張、`⌘I` 拍攝資訊、`Esc` 關閉；視窗可自由縮放
